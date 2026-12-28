@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  ADMIN
+  EDITOR
+}
+
+enum BaseLayout {
+  vertical
+  grid
+}
+
+enum LayoutVariant {
+  vertical_3
+  vertical_4
+  grid_2x2
+}
+
+enum FontStyle {
+  sans
+  serif
+  script
+  mono
+}
+
+enum Decoration {
+  none
+  dots
+  film_holes
+  hearts
+  stars
+  confetti
+  border_double
+}
+
+model AdminUser {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  name         String
+  passwordHash String
+  role         AdminRole    @default(ADMIN)
+  isActive     Boolean      @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  assets       FrameAsset[]
+
+  @@index([email])
+  @@index([role, isActive])
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  description String?
+  sortOrder   Int        @default(0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  templates   Template[]
+
+  @@index([sortOrder])
+}
+
+model Template {
+  id                String        @id @default(cuid())
+  slug              String        @unique
+  name              String
+  categoryId        String
+  category          Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  photoCount        Int
+  layout            BaseLayout
+  layoutVariant     LayoutVariant
+  backgroundColor   String
+  accentColor       String        @default("#7C5CFA")
+  textColor         String        @default("#231B35")
+  previewUrl        String
+  previewStorageKey String?
+  isActive          Boolean       @default(true)
+  description       String        @default("")
+  canvasWidth       Int
+  canvasHeight      Int
+  caption           String?
+  fontStyle         FontStyle     @default(sans)
+  decoration        Decoration    @default(none)
+  photoSlots        Json
+  tags              String[]      @default([])
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([categoryId])
+  @@index([isActive, categoryId])
+  @@index([layoutVariant])
+  @@index([createdAt])
+}
+
+model FrameAsset {
+  id           String     @id @default(cuid())
+  filename     String
+  storageKey   String     @unique
+  url          String
+  mimeType     String
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  uploadedById String?
+  uploadedBy   AdminUser? @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime   @default(now())
+
+  @@index([uploadedById])
+  @@index([createdAt])
+}
