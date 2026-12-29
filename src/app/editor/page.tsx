@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { EditorWorkspace } from "@/components/editor/EditorWorkspace";
-import { getTemplates } from "@/lib/templates-api";
+import { getPublicTemplates } from "@/lib/public-templates";
 
 export const metadata: Metadata = {
   title: "Photo Editor — SnapBooth",
@@ -11,9 +11,12 @@ export const metadata: Metadata = {
     "Customize your SnapBooth photo strip with filters, frame colors, custom text, dates, and stickers — then export in high resolution.",
 };
 
-export default async function EditorPage() {
-  const templates = await getTemplates({ includeInactive: false });
+async function EditorLoader() {
+  const templates = await getPublicTemplates();
+  return <EditorWorkspace templates={templates} />;
+}
 
+export default function EditorPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
@@ -25,7 +28,7 @@ export default async function EditorPage() {
             </section>
           }
         >
-          <EditorWorkspace templates={templates} />
+          <EditorLoader />
         </Suspense>
       </main>
       <Footer />

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { CameraBoothWorkspace } from "@/components/booth/CameraBoothWorkspace";
-import { getTemplates } from "@/lib/templates-api";
+import { getPublicTemplates } from "@/lib/public-templates";
 
 export const metadata: Metadata = {
   title: "Camera Booth — SnapBooth",
@@ -11,9 +11,12 @@ export const metadata: Metadata = {
     "Capture your photo strip poses directly in your browser with a 3-second countdown and instant studio flash.",
 };
 
-export default async function BoothPage() {
-  const templates = await getTemplates({ includeInactive: false });
+async function BoothLoader() {
+  const templates = await getPublicTemplates();
+  return <CameraBoothWorkspace templates={templates} />;
+}
 
+export default function BoothPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
@@ -25,7 +28,7 @@ export default async function BoothPage() {
             </section>
           }
         >
-          <CameraBoothWorkspace templates={templates} />
+          <BoothLoader />
         </Suspense>
       </main>
       <Footer />

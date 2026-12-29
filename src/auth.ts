@@ -59,7 +59,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             name: user.name,
             role: user.role,
           };
-        } catch {
+        } catch (err) {
+          console.error(
+            "[auth] Admin login failed:",
+            err instanceof Error ? err.message : "Unknown error"
+          );
           return null;
         }
       },

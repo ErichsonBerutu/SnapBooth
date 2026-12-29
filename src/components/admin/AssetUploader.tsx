@@ -76,7 +76,7 @@ export function AssetUploader({
       {!storageConfigured && (
         <AdminBanner
           tone="warning"
-          message="Persistent object storage is not configured yet. Set S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, and S3_PUBLIC_BASE_URL in .env to enable frame uploads."
+          message="Supabase Storage is not configured yet. Set SUPABASE_URL, SUPABASE_SECRET_KEY, and SUPABASE_STORAGE_BUCKET (or S3_* credentials) in .env to enable frame uploads."
         />
       )}
 

@@ -11,7 +11,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { loginSchema } from "@/lib/validators/admin";
 
-export function AdminLoginForm() {
+interface AdminLoginFormProps {
+  missingEnvKeys?: string[];
+}
+
+export function AdminLoginForm({ missingEnvKeys = [] }: AdminLoginFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawCallback = searchParams.get("callbackUrl") || "/admin";
@@ -81,6 +85,14 @@ export function AdminLoginForm() {
             Manage templates, categories, frame assets, and slot layouts.
           </p>
         </div>
+
+        {missingEnvKeys.length > 0 && (
+          <AdminBanner
+            tone="warning"
+            message={`Server belum terkonfigurasi: file .env belum memiliki ${missingEnvKeys.join(", ")}. Isi nilai tersebut di file .env lalu restart server (npm run dev).`}
+            className="mb-5"
+          />
+        )}
 
         {error && (
           <AdminBanner

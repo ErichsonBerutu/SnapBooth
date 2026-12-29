@@ -111,7 +111,7 @@ export function StatsOverview({ stats, dbError }: StatsOverviewProps) {
           <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
             <Cloud className="size-3.5" aria-hidden="true" />
             {stats?.storageConfigured
-              ? "Object storage ready"
+              ? "Supabase Storage ready"
               : "Storage not configured"}
           </p>
         </Card>

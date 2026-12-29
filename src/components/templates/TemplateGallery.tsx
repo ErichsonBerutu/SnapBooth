@@ -12,7 +12,6 @@ import { TemplateCard } from "@/components/templates/TemplateCard";
 import { TemplateFilter } from "@/components/templates/TemplateFilter";
 import { TemplatePreviewModal } from "@/components/templates/TemplatePreviewModal";
 import {
-  getTemplates,
   isValidActiveTemplate,
   resolveTemplateSync,
 } from "@/lib/templates-api";
@@ -63,15 +62,18 @@ export function TemplateGallery({ initialTemplates }: TemplateGalleryProps) {
     string | null
   >(null);
 
-  // Sync via async repository layer so swapping to a DB API later works seamlessly.
+  // Refresh live active templates from the public Supabase-backed API route.
   React.useEffect(() => {
     let active = true;
-    getTemplates({ includeInactive: false })
-      .then((list) => {
-        if (active) setTemplates(list);
+    fetch("/api/templates", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { templates?: TemplateRecord[] } | null) => {
+        if (active && Array.isArray(data?.templates) && data.templates.length > 0) {
+          setTemplates(data.templates);
+        }
       })
       .catch(() => {
-        // Keep initialTemplates on transient fetch error.
+        // Keep initialTemplates on transient network error.
       });
     return () => {
       active = false;

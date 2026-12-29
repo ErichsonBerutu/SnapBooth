@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { TemplateGallery } from "@/components/templates/TemplateGallery";
-import { getTemplates } from "@/lib/templates-api";
+import { getPublicTemplates } from "@/lib/public-templates";
 
 export const metadata: Metadata = {
   title: "Choose a Template — SnapBooth",
@@ -29,15 +29,18 @@ function TemplatesSkeleton() {
   );
 }
 
-export default async function TemplatesPage() {
-  const initialTemplates = await getTemplates({ includeInactive: false });
+async function TemplatesLoader() {
+  const initialTemplates = await getPublicTemplates();
+  return <TemplateGallery initialTemplates={initialTemplates} />;
+}
 
+export default function TemplatesPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
       <main className="flex-1">
         <Suspense fallback={<TemplatesSkeleton />}>
-          <TemplateGallery initialTemplates={initialTemplates} />
+          <TemplatesLoader />
         </Suspense>
       </main>
       <Footer />
