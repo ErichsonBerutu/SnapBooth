@@ -51,7 +51,10 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakarta.variable} ${dmSans.variable} ${caveat.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-booth-mesh text-foreground antialiased">
+      <body
+        className="min-h-screen bg-booth-mesh text-foreground antialiased"
+        suppressHydrationWarning
+      >
         {children}
       </body>
     </html>
